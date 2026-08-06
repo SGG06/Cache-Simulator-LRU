@@ -1,0 +1,52 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+class LRUCache {
+    int capacity;
+    list<pair<int,int>> dll;
+    unordered_map<int, list<pair<int,int>>::iterator> mp;   
+// second value in the map stores the address of the node the value is pointing to in the list so we take only o(1) time
+
+public:
+
+    LRUCache(int cap) {
+        capacity = cap;
+    }
+
+    int get(int key) {
+        if(mp.find(key) == mp.end())
+            return -1;
+
+        auto node = mp[key];
+        int value = node->second;
+
+        // move node to front
+        dll.splice(dll.begin(), dll, node); 
+        //splice:  this is a built in stl command use to move values directly to front in a Doubly Linked List in the implementation 
+
+        return value;
+    }
+
+    void put(int key, int value) {
+
+        // already exists
+        if(mp.find(key) != mp.end()) {
+
+            auto node = mp[key];
+            node->second = value;
+            dll.splice(dll.begin(), dll, node);
+            return;
+        }
+
+        // remove least recently used
+        if(dll.size() == capacity) {
+            auto last = dll.back();
+            mp.erase(last.first);
+            dll.pop_back();
+        }
+
+        // add new node
+        dll.push_front({key,value});
+        mp[key] = dll.begin();
+    }
+};
